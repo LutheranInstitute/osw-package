@@ -47,6 +47,6 @@ Source code 🐙📜://LutheranInstitute/ (GitHub): spec, schemas, reference val
 
 ## Acceptance gate (same on Windows, Linux, browser)
 Valid packages open · corrupt or ambiguous packages fail · inspection never executes · importing grants no authority.
-Reference: `python osw_pkg.py inspect FILE` · `python osw_pkg.py build DIR OUT` · `python tests/test_acceptance.py` (21 tests, stdlib only).
+Reference: `python osw_pkg.py inspect FILE` · `python osw_pkg.py build DIR OUT` · `python tests/test_acceptance.py` (26 tests, stdlib only).
 
 Licences: code MIT, text CC BY 4.0 (proposed, per OSW default).
