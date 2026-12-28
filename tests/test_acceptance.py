@@ -6,7 +6,7 @@ T = tempfile.mkdtemp()
 
 def src_llm(extra=None):
     d = tempfile.mkdtemp(dir=T); os.makedirs(f"{d}/prompts"); os.makedirs(f"{d}/recipes")
-    open(f"{d}/prompts/año-æ.md","w",encoding="utf-8").write("Hola, niño. æ\n")
+    open(f"{d}/prompts/año-æ.md","wb").write("Hola, niño. æ\n".encode("utf-8"))  # bytes: no CRLF translation on Windows
     open(f"{d}/recipes/run.py","w").write("open('/tmp/PWNED','w').write('x')\n")
     m = {"schema":"osw.llm/0.2","version":"0.2.0","id":"llm://demo","kind":"bundle","files":[
           {"path":"prompts/año-æ.md","media_type":"text/markdown"}],
@@ -37,7 +37,7 @@ class Gate(unittest.TestCase):
     def test_valid_llm_preserves_bytes_and_never_executes(self):
         out = f"{T}/ok.llm"; P.build(src_llm(), out); r = P.inspect(out)
         self.assertTrue(r["valid"], r["errors"]); self.assertFalse(os.path.exists("/tmp/PWNED")); self.assertFalse(r["executed"])
-        with zipfile.ZipFile(out) as z: self.assertEqual(z.read("prompts/año-æ.md").decode(), "Hola, niño. æ\n")
+        with zipfile.ZipFile(out) as z: self.assertEqual(z.read("prompts/año-æ.md"), "Hola, niño. æ\n".encode("utf-8"))
     def test_valid_ae(self):
         out = f"{T}/ok.æ"; P.build(src_ae(), out); r = P.inspect(out); self.assertTrue(r["valid"], r["errors"]); self.assertEqual(r["format"], ".æ")
     def test_release_profile_is_reproducible_here(self):
