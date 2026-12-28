@@ -1,0 +1,5 @@
+{"schema":"osw.trust/0.1",
+ "note":"Independently pinned release keys. A key carried inside a package is never trusted. A verified signature grants zero human authority.",
+ "keys":[{"id":"llm1-release-2026-12-p256","alg":"ecdsa-p256","profile":"llm/1",
+          "spki_sha256":"95b744fa404f0c490ddfbaed7a1a59c588426b30cd87dc60f09a6eacb764d5a1",
+          "file":"trust/llm1-release-2026-12-p256.pub","source":"huggingface.co/CommandPrompt RELEASE.md (llm.store release 2026-12)"}]}
