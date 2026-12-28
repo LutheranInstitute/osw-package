@@ -81,4 +81,13 @@ class Gate(unittest.TestCase):
     def test_signature_not_trusted_by_presence(self):
         f = []; r = P.inspect(raw([("manifest.json", man(f)), ("signatures/sig.json", b"{}")]))
         self.assertTrue(any("NOT trusted" in w for w in r["warnings"]))
+    def test_legacy_llm1_read_only(self):
+        lj = json.dumps({"llm":"llm/1","version":"0.3.1","identity":"llm:x","model":{"repo":"a/b","revision":"c"*40}})
+        p = raw([("llm.json", lj), ("model.sig", b"{}"), ("grants.json", b"{}")], "l1.llm"); before = open(p,"rb").read()
+        r = P.inspect(p); self.assertTrue(r["valid"], r["errors"]); self.assertIn("llm/1", r["profile"])
+        self.assertTrue(any("NOT verified" in w for w in r["warnings"])); self.assertEqual(before, open(p,"rb").read())
+    def test_llm1_still_gets_container_checks(self):
+        lj = json.dumps({"llm":"llm/1","model":{"repo":"a/b","revision":"c"}})
+        self.assertFalse(P.inspect(raw([("llm.json", lj), ("../x", b"1")], "l2.llm"))["valid"])
+
 if __name__ == "__main__": unittest.main(verbosity=1)
