@@ -17,7 +17,7 @@ Portable intelligence, non-transferable authority. Proposed normalization, not a
 - [SPEC.md](SPEC.md): the specification
 - [schemas/](schemas/): JSON Schemas `osw.llm/0.2` and `osw.ae/0.2`
 - `osw_pkg.py`: reference validator and release builder (Python 3, stdlib only)
-- `tests/test_acceptance.py`: the acceptance gate (19 tests)
+- `tests/test_acceptance.py`: the acceptance gate (21 tests)
 
 ```
 python osw_pkg.py inspect FILE      # read-only; never executes anything
