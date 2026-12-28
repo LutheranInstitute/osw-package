@@ -3,6 +3,13 @@
 Human://sourceware — the human origin of intention.
 æ:/// — the protocol that resolves intention into computation.
 
+| Layer | Address |
+|---|---|
+| Human origin | Human://sourceware |
+| Protocol | æ:/// |
+| Source code | 🐙📜://LutheranInstitute/ → github.com/LutheranInstitute |
+| Distribution | 🤗>_://commandprompt/ → huggingface.co/CommandPrompt (CommandPrompt CLI.LLC) |
+
 `.æ` preserves the root. `.llm` transports intelligence. #opensourceware distributes both. 🛸🔏
 
 Portable intelligence, non-transferable authority. Proposed normalization, not a deployed standard.
