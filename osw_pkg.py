@@ -98,6 +98,18 @@ def inspect(path):
             k = n.casefold()
             if k in lower: errs.append(f"ambiguous names differ only by case: {lower[k]} / {n}")
             lower[k] = n
+        if "llm.json" in names and not any(r in names for r in ROOT.values()):
+            try: lj = json.loads(z.read("llm.json").decode("utf-8"))
+            except Exception as e: errs.append(f"llm.json is not UTF-8 JSON: {e}"); return rep
+            if not (isinstance(lj, dict) and lj.get("llm") == "llm/1"): errs.append("llm.json present but not llm/1"); return rep
+            rep.update(format=".llm", profile="legacy llm/1 (read-only; signed bytes preserved, never repackaged)",
+                       id=lj.get("identity"), version=lj.get("version"), kind="agent")
+            m = lj.get("model", {})
+            if not (m.get("repo") and m.get("revision")): errs.append("llm/1 model pin missing repo or revision")
+            if "model.sig" in names:
+                rep["warnings"].append("OMS signature (model.sig) present but NOT verified here: verify with an OMS verifier against an independently trusted key")
+            else: rep["warnings"].append("unsigned llm/1 bundle")
+            rep["valid"] = not errs; return rep
         fams = [f for f, r in ROOT.items() if r in names]
         if len(fams) != 1: errs.append("need exactly one root file: manifest.json (.llm) or root.json (.æ)"); return rep
         fam = fams[0]; rep["format"] = ".llm" if fam == "llm" else ".æ"
