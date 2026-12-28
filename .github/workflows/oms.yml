@@ -1,0 +1,22 @@
+name: osw-package gate
+on: [push, pull_request, workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  offline:
+    strategy: { matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python tests/test_acceptance.py
+  oms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-oms.txt
+      - name: Pinned Guionista verifies; changed byte, extra file and wrong key fail
+        env: { OSW_REQUIRE_OMS: "1" }
+        run: python tests/test_oms.py
