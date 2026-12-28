@@ -41,7 +41,7 @@ Inspection is local, read-only and bounded. Execution and publication are separa
 `osw.tune/1` JSON `.æ` descriptors (e.g. Particle Menu) stay readable as a legacy profile. Format is detected by bytes and validated schema, not suffix; when suffix and content disagree, content wins with a warning. Migration creates a new artifact and receipt; the original is never altered.
 
 ## 6. Distribution
-GitHub: spec, schemas, reference validator, tests · Hugging Face: versioned packages · æ Studio / PLÆYR: Open · Inspect · Verify · PrivateClient.ai: human approval boundary · llm.store, æ.store: resolution to pinned, verifiable artifacts.
+Source code 🐙📜://LutheranInstitute/ (GitHub): spec, schemas, reference validator, tests · Distribution 🤗>_://commandprompt/ (Hugging Face namespace CommandPrompt, CLI.LLC): versioned packages · æ Studio / PLÆYR: Open · Inspect · Verify · PrivateClient.ai: human approval boundary · llm.store, æ.store: resolution to pinned, verifiable artifacts.
 
 ## Acceptance gate (same on Windows, Linux, browser)
 Valid packages open · corrupt or ambiguous packages fail · inspection never executes · importing grants no authority.
