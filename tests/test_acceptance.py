@@ -84,7 +84,7 @@ class Gate(unittest.TestCase):
     def test_legacy_llm1_read_only(self):
         lj = json.dumps({"llm":"llm/1","version":"0.3.1","identity":"llm:x","model":{"repo":"a/b","revision":"c"*40}})
         p = raw([("llm.json", lj), ("model.sig", b"{}"), ("grants.json", b"{}")], "l1.llm"); before = open(p,"rb").read()
-        r = P.inspect(p); self.assertTrue(r["valid"], r["errors"]); self.assertIn("llm/1", r["profile"])
+        r = P.inspect(p); self.assertTrue(r["valid"], r["errors"]); self.assertIn("llm/1", r["profile"]); self.assertEqual(r["signature"], "present, unverified"); self.assertTrue(r["human_approval"].startswith("not given"))
         self.assertTrue(any("NOT verified" in w for w in r["warnings"])); self.assertEqual(before, open(p,"rb").read())
     def test_llm1_still_gets_container_checks(self):
         lj = json.dumps({"llm":"llm/1","model":{"repo":"a/b","revision":"c"}})
