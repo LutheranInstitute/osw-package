@@ -1,0 +1,5 @@
+# Optional: stock OMS verification. Inspection works offline without these.
+model-signing==1.1.1
+# model-signing 1.1.1 imports these but did not pull them in our clean install:
+pyOpenSSL
+certifi
