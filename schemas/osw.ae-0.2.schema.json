@@ -1,0 +1,10 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"osw.ae/0.2","title":".æ root.json (proposed)","type":"object",
+"required":["schema","version","id","kind","files","purpose","principal","scope","publication"],
+"properties":{"schema":{"const":"osw.ae/0.2"},"version":{"type":"string"},"id":{"type":"string"},
+"kind":{"enum":["root","project","governance","evidence"]},"purpose":{"type":"string"},
+"principal":{"type":"object","required":["ref"],"properties":{"ref":{"type":"string","description":"identity reference, e.g. pc://principal/yael; never a credential"}},"not":{"anyOf":[{"required":["private_key"]},{"required":["secret"]},{"required":["password"]},{"required":["token"]}]}},
+"scope":{"type":"array","items":{"type":"string"}},
+"llm":{"type":"array","items":{"type":"object","required":["id","sha256"],"properties":{"id":{"type":"string"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}},
+"publication":{"enum":["private","review","public"]},
+"grants_authority":{"const":false},
+"files":{"type":"array","items":{"type":"object","required":["path","bytes","media_type","sha256"]}}}}
