@@ -81,6 +81,20 @@ class Gate(unittest.TestCase):
     def test_signature_not_trusted_by_presence(self):
         f = []; r = P.inspect(raw([("manifest.json", man(f)), ("signatures/sig.json", b"{}")]))
         self.assertTrue(any("NOT trusted" in w for w in r["warnings"]))
+    def test_tune10_is_not_tune1(self):
+        p = f"{T}/t10.æ"; open(p,"w").write(json.dumps({"schema":"osw.tune/10"})); self.assertFalse(P.inspect(p)["valid"])
+    def test_native_bytes_type_enforced(self):
+        m = json.loads(man([("a.txt", b"1")])); m["files"][0]["bytes"] = "1"
+        self.assertFalse(P.inspect(raw([("manifest.json", json.dumps(m)), ("a.txt", b"1")]))["valid"])
+    def test_native_unknown_file_field(self):
+        m = json.loads(man([("a.txt", b"1")])); m["files"][0]["exec"] = True
+        self.assertFalse(P.inspect(raw([("manifest.json", json.dumps(m)), ("a.txt", b"1")]))["valid"])
+    def test_native_ae_publication_enum(self):
+        b = man([], fam="ae", purpose="p", principal={"ref":"pc://x"}, scope=["a"], publication="everyone")
+        self.assertFalse(P.inspect(raw([("root.json", b)], "pub.æ"))["valid"])
+    def test_native_ae_principal_ref_type(self):
+        b = man([], fam="ae", purpose="p", principal={"ref":7}, scope=[], publication="review")
+        self.assertFalse(P.inspect(raw([("root.json", b)], "ref.æ"))["valid"])
     def test_legacy_llm1_read_only(self):
         lj = json.dumps({"llm":"llm/1","version":"0.3.1","identity":"llm:x","model":{"repo":"a/b","revision":"c"*40}})
         p = raw([("llm.json", lj), ("model.sig", b"{}"), ("grants.json", b"{}")], "l1.llm"); before = open(p,"rb").read()
