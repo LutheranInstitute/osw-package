@@ -1,0 +1,10 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"osw.llm/0.2","title":".llm manifest.json (proposed)","type":"object",
+"required":["schema","version","id","kind","files"],
+"properties":{"schema":{"const":"osw.llm/0.2"},"version":{"type":"string"},"id":{"type":"string"},
+"kind":{"enum":["context","model","prompt","film","recipe","eval","bundle"]},
+"files":{"$ref":"#/$defs/files"},
+"models":{"type":"array","items":{"type":"object","required":["ref","revision","sha256"],"properties":{"ref":{"type":"string"},"revision":{"type":"string"},"sha256":{"$ref":"#/$defs/sha"},"weights_included":{"type":"boolean"},"license":{"type":"string"}}}},
+"recipes":{"type":"array","items":{"type":"object","required":["path","runtime","inputs","outputs","capabilities"]}}},
+"$defs":{"sha":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+"files":{"type":"array","items":{"type":"object","required":["path","bytes","media_type","sha256"],"additionalProperties":false,
+"properties":{"path":{"type":"string"},"bytes":{"type":"integer","minimum":0},"media_type":{"type":"string"},"sha256":{"$ref":"#/$defs/sha"}}}}}}
