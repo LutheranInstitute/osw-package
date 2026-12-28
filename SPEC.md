@@ -38,13 +38,13 @@ OPEN → INSPECT → VERIFY → PROPOSE → HUMAN APPROVAL → EXECUTE → RECEI
 Inspection is local, read-only and bounded. Execution and publication are separate decisions. A receipt is evidence, not a reusable mandate.
 
 ## 5. Compatibility
-`osw.tune/1` JSON `.æ` descriptors (e.g. Particle Menu) stay readable as a legacy profile. Format is detected by bytes and validated schema, not suffix; when suffix and content disagree, content wins with a warning. Migration creates a new artifact and receipt; the original is never altered.
+`osw.tune/1` JSON `.æ` descriptors (e.g. Particle Menu) stay readable as a legacy profile. Format is detected by bytes and validated schema, not suffix; when suffix and content disagree, content wins with a warning. `llm/1` bundles (root `llm.json`, OMS-signed `model.sig`, e.g. the llm.store and æ Workshop releases on 🤗>_://commandprompt/) are also a read-only legacy `.llm` profile: container safety checks apply, signed bytes are preserved and never repackaged, and the OMS signature must be verified by an OMS verifier against an independently trusted key. Migration creates a new artifact and receipt; the original is never altered.
 
 ## 6. Distribution
 Source code 🐙📜://LutheranInstitute/ (GitHub): spec, schemas, reference validator, tests · Distribution 🤗>_://commandprompt/ (Hugging Face namespace CommandPrompt, CLI.LLC): versioned packages · æ Studio / PLÆYR: Open · Inspect · Verify · PrivateClient.ai: human approval boundary · llm.store, æ.store: resolution to pinned, verifiable artifacts.
 
 ## Acceptance gate (same on Windows, Linux, browser)
 Valid packages open · corrupt or ambiguous packages fail · inspection never executes · importing grants no authority.
-Reference: `python osw_pkg.py inspect FILE` · `python osw_pkg.py build DIR OUT` · `python tests/test_acceptance.py` (19 tests, stdlib only).
+Reference: `python osw_pkg.py inspect FILE` · `python osw_pkg.py build DIR OUT` · `python tests/test_acceptance.py` (21 tests, stdlib only).
 
 Licences: code MIT, text CC BY 4.0 (proposed, per OSW default).
