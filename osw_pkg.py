@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """æ:/// OSW Package v0.2 (proposed) reference validator + release builder. Stdlib only.
 Inspection is read-only: nothing inside a package is ever executed.
-  python osw_pkg.py inspect FILE         -> JSON report, exit 0 valid / 1 invalid
+  python osw_pkg.py inspect FILE [--trusted-key PEM] -> JSON report, exit 0 structurally valid / 1 invalid
   python osw_pkg.py build DIR OUT        -> release-profile ZIP (+ prints archive sha256)
 """
 import hashlib, json, re, stat, sys, unicodedata, zipfile, os, posixpath
@@ -140,6 +140,42 @@ def inspect(path):
     rep.setdefault("signature", "present, unverified" if any(n.startswith("signatures/") for n in names) else "absent")
     return rep
 
+ANCHORS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trust", "anchors.json")
+
+def spki_sha256(pem_path):
+    from cryptography.hazmat.primitives import serialization as S
+    k = S.load_pem_public_key(open(pem_path, "rb").read())
+    return hashlib.sha256(k.public_bytes(S.Encoding.DER, S.PublicFormat.SubjectPublicKeyInfo)).hexdigest()
+
+def verify_oms(path, trusted_key, anchors=ANCHORS):
+    """Stock OMS v1.0 verification (model-signing==1.1.1, optional). Returns 'VERIFIED' or 'FAILED: ...' or
+    'UNVERIFIED: ...'. Never VERIFIED without the dependency AND a key whose SPKI is independently pinned.
+    VERIFIED proves integrity and authorship within scope. It grants zero human authority."""
+    try:
+        import model_signing  # noqa
+    except ImportError: return "UNVERIFIED: model-signing not installed (pip install model-signing==1.1.1)"
+    if not trusted_key or not os.path.exists(trusted_key): return "UNVERIFIED: no trusted key given"
+    try: pins = {k["spki_sha256"] for k in json.load(open(anchors))["keys"]}
+    except Exception: return "UNVERIFIED: trust anchors unreadable"
+    try: fp = spki_sha256(trusted_key)
+    except Exception as e: return f"UNVERIFIED: key unreadable ({e.__class__.__name__})"
+    if fp not in pins: return "FAILED: key is not an independently pinned trust anchor"
+    import tempfile, shutil
+    d = tempfile.mkdtemp(prefix="osw-oms-")
+    try:
+        with zipfile.ZipFile(path) as z:
+            for i in z.infolist():                       # names already passed structural checks
+                if i.filename.endswith("/"): continue
+                dst = os.path.join(d, *i.filename.split("/")); os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with open(dst, "wb") as fh: fh.write(z.read(i))
+        if not os.path.exists(os.path.join(d, "model.sig")): return "UNVERIFIED: no model.sig"
+        hc = model_signing.hashing.Config().set_ignored_paths(paths=["model.sig"], ignore_git_paths=True)
+        model_signing.verifying.Config().use_elliptic_key_verifier(public_key=trusted_key).set_hashing_config(hc).verify(d, os.path.join(d, "model.sig"))
+        return "VERIFIED"
+    except Exception as e:
+        return f"FAILED: {e.__class__.__name__}: {str(e)[:160]}"
+    finally: shutil.rmtree(d, ignore_errors=True)
+
 def build(src, out, fam=None):
     """Release profile: sorted entries, fixed timestamp, pinned deflate level 9, UTF-8 names."""
     src = os.path.abspath(src)
@@ -166,7 +202,12 @@ def build(src, out, fam=None):
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "inspect":
-        r = inspect(sys.argv[2]); print(json.dumps(r, ensure_ascii=False, indent=2)); sys.exit(0 if r["valid"] else 1)
+        r = inspect(sys.argv[2])
+        if "--trusted-key" in sys.argv and r["valid"] and r.get("signature", "").startswith("present"):
+            r["signature"] = verify_oms(sys.argv[2], sys.argv[sys.argv.index("--trusted-key") + 1])
+            r["warnings"] = [w for w in r["warnings"] if "NOT verified" not in w]
+        if r.get("signature", "").startswith("present"): r["signature"] = "UNVERIFIED (present)"
+        r["authority_granted"] = "none"; print(json.dumps(r, ensure_ascii=False, indent=2)); sys.exit(0 if r["valid"] else 1)
     if len(sys.argv) == 4 and sys.argv[1] == "build":
         print(build(sys.argv[2], sys.argv[3])); sys.exit(0)
     print(__doc__); sys.exit(2)
