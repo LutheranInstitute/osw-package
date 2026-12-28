@@ -64,7 +64,9 @@ def check_manifest(m, fam, errs):
     return {f.get("path"): f for f in m.get("files", []) if isinstance(f, dict)}
 
 def inspect(path):
-    rep = {"file": os.path.basename(path), "valid": False, "errors": [], "warnings": [], "executed": False}
+    # Three separate answers, never merged: structure (valid), signature, human approval.
+    rep = {"file": os.path.basename(path), "valid": False, "signature": "not checked",
+           "human_approval": "not given (inspection never approves)", "errors": [], "warnings": [], "executed": False}
     errs = rep["errors"]
     if os.path.getsize(path) > MAX_ARCHIVE: errs.append("archive too large"); return rep
     with open(path, "rb") as fh: head = fh.read(1 << 20)
@@ -102,13 +104,13 @@ def inspect(path):
             try: lj = json.loads(z.read("llm.json").decode("utf-8"))
             except Exception as e: errs.append(f"llm.json is not UTF-8 JSON: {e}"); return rep
             if not (isinstance(lj, dict) and lj.get("llm") == "llm/1"): errs.append("llm.json present but not llm/1"); return rep
-            rep.update(format=".llm", profile="legacy llm/1 (read-only; signed bytes preserved, never repackaged)",
+            rep.update(format=".llm", profile="llm/1 v0.3.x compatibility profile (first-class; signed bytes preserved, never repackaged)",
                        id=lj.get("identity"), version=lj.get("version"), kind="agent")
             m = lj.get("model", {})
             if not (m.get("repo") and m.get("revision")): errs.append("llm/1 model pin missing repo or revision")
+            rep["signature"] = "absent" if "model.sig" not in names else "present, unverified"
             if "model.sig" in names:
-                rep["warnings"].append("OMS signature (model.sig) present but NOT verified here: verify with an OMS verifier against an independently trusted key")
-            else: rep["warnings"].append("unsigned llm/1 bundle")
+                rep["warnings"].append("OMS signature (model.sig) present but NOT verified: run stock OMS verification against an independently trusted release key")
             rep["valid"] = not errs; return rep
         fams = [f for f, r in ROOT.items() if r in names]
         if len(fams) != 1: errs.append("need exactly one root file: manifest.json (.llm) or root.json (.æ)"); return rep
@@ -135,6 +137,7 @@ def inspect(path):
         if any(n.startswith("signatures/") for n in names):
             rep["warnings"].append("signatures present but NOT trusted: verify against an independently trusted public key")
     rep["valid"] = not errs
+    rep.setdefault("signature", "present, unverified" if any(n.startswith("signatures/") for n in names) else "absent")
     return rep
 
 def build(src, out, fam=None):
