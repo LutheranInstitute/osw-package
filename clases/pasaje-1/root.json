@@ -1,0 +1,23 @@
+{
+ "schema": "osw.ae/0.2",
+ "version": "0.2.0",
+ "id": "ae://iaamano/pasaje-1",
+ "kind": "project",
+ "files": [
+  {
+   "path": "policy/publication.md",
+   "bytes": "30",
+   "media_type": "text/markdown",
+   "sha256": "741d56c278d36c22c8be6299a3a7e0abf07f00a53ed09e9769996c2e9934fd44"
+  }
+ ],
+ "purpose": "IA a Mano · pasaje 1",
+ "principal": {
+  "ref": "pc://principal/docente"
+ },
+ "scope": [
+  "inspect"
+ ],
+ "publication": "review",
+ "grants_authority": false
+}
