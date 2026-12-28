@@ -31,7 +31,7 @@ def kind_of(path, head):
     if head.startswith(b"PK\x03\x04"): return "zip"
     try:
         j = json.loads(head.decode("utf-8"))
-        if isinstance(j, dict) and str(j.get("schema", j.get("format", ""))).startswith("osw.tune/1"): return "legacy"
+        if isinstance(j, dict) and j.get("schema", j.get("format")) == "osw.tune/1": return "legacy"   # exact: osw.tune/10 is not osw.tune/1
     except Exception: pass
     return "unknown"
 
@@ -39,6 +39,28 @@ def check_manifest(m, fam, errs):
     for k in ("schema","version","id","kind","files"):
         if k not in m: errs.append(f"root file missing '{k}'")
     if m.get("schema") != SCHEMA[fam]: errs.append(f"schema must be {SCHEMA[fam]}")
+    # native v0.2 schema enforcement (stdlib mirror of schemas/*.schema.json)
+    for k in ("version", "id"):
+        if k in m and not (isinstance(m[k], str) and m[k]): errs.append(f"'{k}' must be a non-empty string")
+    if "files" in m and not isinstance(m["files"], list): errs.append("'files' must be an array")
+    for f in m.get("files", []) if isinstance(m.get("files"), list) else []:
+        if not isinstance(f, dict): errs.append("files[] entries must be objects"); continue
+        extra = set(f) - {"path", "bytes", "media_type", "sha256"}
+        if extra: errs.append(f"files[] entry has unknown fields {sorted(extra)}")
+        if not isinstance(f.get("path"), str): errs.append("files[].path must be a string")
+        if not (isinstance(f.get("bytes"), int) and not isinstance(f.get("bytes"), bool) and f["bytes"] >= 0): errs.append(f"files[].bytes must be a non-negative integer: {f.get('path')}")
+        if not isinstance(f.get("media_type"), str): errs.append(f"files[].media_type must be a string: {f.get('path')}")
+    if fam == "ae":
+        if "purpose" in m and not isinstance(m["purpose"], str): errs.append("'purpose' must be a string")
+        p = m.get("principal")
+        if "principal" in m and not (isinstance(p, dict) and isinstance(p.get("ref"), str) and p["ref"]): errs.append("principal.ref must be a non-empty string")
+        if "scope" in m and not (isinstance(m["scope"], list) and all(isinstance(x, str) for x in m["scope"])): errs.append("'scope' must be an array of strings")
+        if "publication" in m and m["publication"] not in ("private", "review", "public"): errs.append("'publication' must be private | review | public")
+        for l in m.get("llm", []) if isinstance(m.get("llm"), list) else []:
+            if not (isinstance(l, dict) and isinstance(l.get("id"), str) and HEX64.match(str(l.get("sha256", "")))): errs.append("llm[] entries need id and sha256")
+    if fam == "llm":
+        if "models" in m and not isinstance(m["models"], list): errs.append("'models' must be an array")
+        if "recipes" in m and not isinstance(m["recipes"], list): errs.append("'recipes' must be an array")
     if "kind" in m and m["kind"] not in KINDS[fam]: errs.append(f"unknown kind '{m['kind']}'")
     if fam == "ae":
         for k in ("purpose","principal","scope","publication"):
