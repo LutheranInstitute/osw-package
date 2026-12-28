@@ -159,7 +159,7 @@ def inspect(path):
         if any(n.startswith("signatures/") for n in names):
             rep["warnings"].append("signatures present but NOT trusted: verify against an independently trusted public key")
     rep["valid"] = not errs
-    rep.setdefault("signature", "present, unverified" if any(n.startswith("signatures/") for n in names) else "absent")
+    rep["signature"] = "present, unverified" if any(n.startswith("signatures/") for n in names) else "absent"
     return rep
 
 ANCHORS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trust", "anchors.json")
